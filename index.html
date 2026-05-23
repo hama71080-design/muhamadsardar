@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head> 
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>My First Web Page</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+            }
+
+            /* User Info Bar */
+            .user-bar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 12px 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                z-index: 500;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            }
+
+            .user-info {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .user-info-text {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .user-info-text p {
+                margin: 0;
+                font-size: 0.9rem;
+                color: #ccc;
+            }
+
+            .user-info-text strong {
+                color: #38bdf8;
+                font-size: 1rem;
+            }
+
+            .logout-btn {
+                padding: 8px 15px;
+                background: #f44336;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+            .logout-btn:hover {
+                background: #d32f2f;
+                transform: translateY(-2px);
+            }
+
+            .container {
+                background: white;
+                padding: 2rem;
+                border-radius: 10px;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+                max-width: 600px;
+                width: 100%;
+                margin-top: 60px;
+            }
+
+            h1 {
+                color: #333;
+                margin-bottom: 10px;
+            }
+
+            p {
+                color: #666;
+                margin-bottom: 20px;
+            }
+
+            .button-group {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 30px;
+            }
+
+            button {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 1rem;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+            .btn-click {
+                background: #667eea;
+                color: white;
+            }
+
+            .btn-click:hover {
+                background: #5568d3;
+                transform: translateY(-2px);
+            }
+
+            .btn-email {
+                background: #f093fb;
+                color: white;
+            }
+
+            .btn-email:hover {
+                background: #e07de0;
+                transform: translateY(-2px);
+            }
+
+            .btn-image {
+                background: #4caf50;
+                color: white;
+            }
+
+            .btn-image:hover {
+                background: #45a049;
+                transform: translateY(-2px);
+            }
+
+            /* Image Gallery Styles */
+            .gallery-section {
+                margin-top: 30px;
+                padding-top: 30px;
+                border-top: 2px solid #eee;
+            }
+
+            .gallery-section h3 {
+                color: #333;
+                margin-bottom: 15px;
+            }
+
+            .image-gallery {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .image-item {
+                position: relative;
+                overflow: hidden;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                transition: transform 0.3s ease;
+            }
+
+            .image-item:hover {
+                transform: scale(1.05);
+            }
+
+            .image-item img {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+                display: block;
+            }
+
+            .image-delete {
+                position: absolute;
+                top: 5px;
+                right: 5px;
+                background: rgba(255, 0, 0, 0.8);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 30px;
+                height: 30px;
+                cursor: pointer;
+                font-weight: bold;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .image-item:hover .image-delete {
+                opacity: 1;
+            }
+
+            .image-delete:hover {
+                background: rgba(255, 0, 0, 1);
+            }
+
+            .empty-gallery {
+                text-align: center;
+                color: #999;
+                padding: 20px;
+                font-style: italic;
+            }
+
+            /* Save Status Indicator */
+            .save-status {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 10px 15px;
+                border-radius: 5px;
+                font-weight: 600;
+                font-size: 0.9rem;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                z-index: 999;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            }
+
+            .save-status.show {
+                opacity: 1;
+            }
+
+            .save-status.saving {
+                background: #ff9800;
+                color: white;
+            }
+
+            .save-status.saved {
+                background: #4caf50;
+                color: white;
+            }
+
+            .save-status.error {
+                background: #f44336;
+                color: white;
+            }
+
+            /* Registration/Login Modal Styles */
+            .auth-modal {
+                display: none;
+                position: fixed;
+                z-index: 2000;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+            }
+
+            .auth-modal.show {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .auth-content {
+                background: white;
+                padding: 3rem;
+                border-radius: 15px;
+                width: 90%;
+                max-width: 450px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                animation: slideUp 0.4s ease;
+            }
+
+            .auth-content h2 {
+                color: #333;
+                margin-bottom: 20px;
+                text-align: center;
+                font-size: 1.8rem;
+            }
+
+            .auth-tabs {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 25px;
+            }
+
+            .auth-tab {
+                flex: 1;
+                padding: 12px;
+                background: #eee;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                color: #666;
+                transition: all 0.3s ease;
+            }
+
+            .auth-tab.active {
+                background: #667eea;
+                color: white;
+            }
+
+            .auth-form {
+                display: none;
+            }
+
+            .auth-form.active {
+                display: block;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 12px;
+                margin-bottom: 15px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
+                font-size: 1rem;
+                transition: border-color 0.3s ease;
+            }
+
+            .form-group input:focus {
+                outline: none;
+                border-color: #667eea;
+                box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+            }
+
+            .auth-btn {
+                width: 100%;
+                padding: 12px;
+                background: #667eea;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                margin-top: 10px;
+            }
+
+            .auth-btn:hover {
+                background: #5568d3;
+                transform: translateY(-2px);
+            }
+
+            .auth-error {
+                background: #ffebee;
+                color: #c62828;
+                padding: 12px;
+                border-radius: 8px;
+                margin-bottom: 15px;
+                display: none;
+            }
+
+            .auth-error.show {
+                display: block;
+            }
+
+            /* Image Upload Modal */
+            .image-upload-area {
+                border: 2px dashed #667eea;
+                border-radius: 8px;
+                padding: 30px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                background: #f9f9f9;
+            }
+
+            .image-upload-area:hover {
+                background: #f0f0ff;
+                border-color: #5568d3;
+            }
+
+            .image-upload-area.dragover {
+                background: #e8e8ff;
+                border-color: #5568d3;
+            }
+
+            #imageInput {
+                display: none;
+            }
+
+            /* Modal Styles */
+            .modal {
+                display: none;
+                position: fixed;
+                z-index: 1000;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                animation: fadeIn 0.3s ease;
+            }
+
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+
+            .modal-content {
+                background: white;
+                margin: 5% auto;
+                padding: 2rem;
+                border-radius: 10px;
+                width: 90%;
+                max-width: 500px;
+                box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+                animation: slideDown 0.3s ease;
+            }
+
+            @keyframes slideDown {
+                from {
+                    transform: translateY(-50px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            .close {
+                color: #aaa;
+                float: right;
+                font-size: 28px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: color 0.3s ease;
+            }
+
+            .close:hover {
+                color: #000;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 5px;
+                color: #333;
+                font-weight: 600;
+            }
+
+            input, textarea {
+                width: 100%;
+                padding: 10px;
+                border: 2px solid #ddd;
+                border-radius: 5px;
+                font-family: inherit;
+                transition: border-color 0.3s ease;
+            }
+
+            input:focus, textarea:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+            textarea {
+                resize: vertical;
+                min-height: 120px;
+            }
+
+            .modal-buttons {
+                display: flex;
+                gap: 10px;
+                margin-top: 20px;
+            }
+
+            .btn-send {
+                flex: 1;
+                padding: 12px;
+                background: #667eea;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.3s ease;
+            }
+
+            .btn-send:hover {
+                background: #5568d3;
+            }
+
+            .btn-cancel {
+                flex: 1;
+                padding: 12px;
+                background: #ddd;
+                color: #333;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.3s ease;
+            }
+
+            .btn-cancel:hover {
+                background: #ccc;
+            }
+
+            .success-message {
+                background: #4caf50;
+                color: white;
+                padding: 12px;
+                border-radius: 5px;
+                margin-bottom: 15px;
+                display: none;
+                animation: slideIn 0.3s ease;
+            }
+
+            @keyframes slideIn {
+                from {
+                    transform: translateX(-20px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- User Info Bar -->
+        <div class="user-bar" id="userBar" style="display: none;">
+            <div class="user-info">
+                <div>👤</div>
+                <div class="user-info-text">
+                    <p>Welcome</p>
+                    <strong id="displayUserName"></strong>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Registration/Login Modal -->
+        <div class="auth-modal show" id="authModal">
+            <div class="auth-content">
+                <h2>Welcome</h2>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchTab('register')">Register</button>
+                    <button class="auth-tab" onclick="switchTab('login')">Login</button>
+                </div>
+
+                <div class="auth-error" id="authError"></div>
+
+                <!-- Register Form -->
+                <form class="auth-form active" id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <input type="text" id="regUsername" placeholder="Full Name" required>
+                        <input type="email" id="regEmail" placeholder="Email Address" required>
+                        <input type="password" id="regPassword" placeholder="Password (min 6 characters)" minlength="6" required>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm Password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Create Account</button>
+                </form>
+
+                <!-- Login Form -->
+                <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <input type="email" id="loginEmail" placeholder="Email Address" required>
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Login</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Save Status Indicator -->
+        <div class="save-status" id="saveStatus"></div>
+
+        <div class="container">
+            <h1>Welcome to My First Web Page</h1>
+            <p>This is a simple paragraph with contact functionality.</p>
+            
+            <div class="button-group">
+                <button class="btn-click" onclick="alert('Thanks for clicking!')">Click Me</button>
+                <button class="btn-email" onclick="openEmailModal()">Send Email</button>
+                <button class="btn-image" onclick="openImageModal()">Add Image</button>
+            </div>
+
+            <!-- Image Gallery -->
+            <div class="gallery-section">
+                <h3>📸 Image Gallery</h3>
+                <div class="image-gallery" id="imageGallery">
+                    <div class="empty-gallery">No images yet. Click "Add Image" to upload!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Modal -->
+        <div id="emailModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeEmailModal()">&times;</span>
+                <h2>Send Email</h2>
+                
+                <div class="success-message" id="successMessage">
+                    Email sent successfully! ✓
+                </div>
+
+                <form id="emailForm" onsubmit="sendEmail(event)">
+                    <div class="form-group">
+                        <label for="senderName">Your Name:</label>
+                        <input type="text" id="senderName" name="name" required placeholder="Enter your name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senderEmail">Your Email:</label>
+                        <input type="email" id="senderEmail" name="email" required placeholder="your.email@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Subject:</label>
+                        <input type="text" id="subject" name="subject" required placeholder="Email subject">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message:</label>
+                        <textarea id="message" name="message" required placeholder="Write your message here..."></textarea>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="submit" class="btn-send">Send Email</button>
+                        <button type="button" class="btn-cancel" onclick="closeEmailModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Image Upload Modal -->
+        <div id="imageModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeImageModal()">&times;</span>
+                <h2>Upload Image</h2>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <div class="image-upload-area" onclick="document.getElementById('imageInput').click();" id="uploadArea">
+                        <p style="font-size: 24px; margin-bottom: 10px;">📁</p>
+                        <p style="color: #667eea; font-weight: 600;">Click to upload or drag image here</p>
+                        <p style="color: #999; font-size: 0.9rem;">PNG, JPG, GIF (Max 5MB)</p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">
+                </div>
+
+                <div id="imagePreview" style="display: none; margin-top: 20px;">
+                    <img id="previewImage" style="max-width: 100%; border-radius: 8px; max-height: 300px;">
+                </div>
+
+                <div class="modal-buttons" style="margin-top: 20px;">
+                    <button type="button" class="btn-send" onclick="addImageToGallery()">Add to Gallery</button>
+                    <button type="button" class="btn-cancel" onclick="closeImageModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // ===== AUTHENTICATION SYSTEM =====
+            
+            // Check if user is logged in on page load
+            window.addEventListener("load", () => {
+                checkUserSession();
+                loadImagesFromStorage();
+            });
+
+            function checkUserSession() {
+                const currentUser = localStorage.getItem("currentUser");
+                if (currentUser) {
+                    const user = JSON.parse(currentUser);
+                    displayUserLoggedIn(user.name, user.email);
+                } else {
+                    document.getElementById("authModal").classList.add("show");
+                }
+            }
+
+            function switchTab(tab) {
+                // Hide all forms
+                document.getElementById("registerForm").classList.remove("active");
+                document.getElementById("loginForm").classList.remove("active");
+                
+                // Remove active from all tabs
+                document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
+                
+                // Show selected form and tab
+                if (tab === "register") {
+                    document.getElementById("registerForm").classList.add("active");
+                    document.querySelectorAll(".auth-tab")[0].classList.add("active");
+                } else {
+                    document.getElementById("loginForm").classList.add("active");
+                    document.querySelectorAll(".auth-tab")[1].classList.add("active");
+                }
+                
+                clearAuthError();
+            }
+
+            function handleRegister(event) {
+                event.preventDefault();
+                
+                const username = document.getElementById("regUsername").value.trim();
+                const email = document.getElementById("regEmail").value.trim();
+                const password = document.getElementById("regPassword").value;
+                const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+                // Validation
+                if (!username || username.length < 2) {
+                    showAuthError("Name must be at least 2 characters");
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    showAuthError("Passwords do not match");
+                    return;
+                }
+
+                // Check if user exists
+                const users = JSON.parse(localStorage.getItem("users") || "[]");
+                if (users.some(u => u.email === email)) {
+                    showAuthError("Email already registered. Please login instead.");
+                    return;
+                }
+
+                // Create new user
+                const newUser = {
+                    id: Date.now(),
+                    name: username,
+                    email: email,
+                    password: btoa(password) // Simple encoding (NOT secure, for demo only)
+                };
+
+                users.push(newUser);
+                localStorage.setItem("users", JSON.stringify(users));
+                localStorage.setItem("currentUser", JSON.stringify({ id: newUser.id, name: newUser.name, email: newUser.email }));
+
+                displayUserLoggedIn(newUser.name, newUser.email);
+                hideAuthModal();
+            }
+
+            function handleLogin(event) {
+                event.preventDefault();
+                
+                const email = document.getElementById("loginEmail").value.trim();
+                const password = document.getElementById("loginPassword").value;
+
+                const users = JSON.parse(localStorage.getItem("users") || "[]");
+                const user = users.find(u => u.email === email && u.password === btoa(password));
+
+                if (!user) {
+                    showAuthError("Invalid email or password");
+                    return;
+                }
+
+                localStorage.setItem("currentUser", JSON.stringify({ id: user.id, name: user.name, email: user.email }));
+                displayUserLoggedIn(user.name, user.email);
+                hideAuthModal();
+            }
+
+            function displayUserLoggedIn(name, email) {
+                document.getElementById("userBar").style.display = "flex";
+                document.getElementById("displayUserName").textContent = name;
+                document.getElementById("authModal").classList.remove("show");
+            }
+
+            function hideAuthModal() {
+                document.getElementById("authModal").classList.remove("show");
+            }
+
+            function logout() {
+                if (confirm("Are you sure you want to logout?")) {
+                    localStorage.removeItem("currentUser");
+                    document.getElementById("userBar").style.display = "none";
+                    document.getElementById("authModal").classList.add("show");
+                    document.getElementById("registerForm").reset();
+                    document.getElementById("loginForm").reset();
+                    switchTab("register");
+                }
+            }
+
+            function showAuthError(message) {
+                const errorDiv = document.getElementById("authError");
+                errorDiv.textContent = message;
+                errorDiv.classList.add("show");
+            }
+
+            function clearAuthError() {
+                const errorDiv = document.getElementById("authError");
+                errorDiv.classList.remove("show");
+                errorDiv.textContent = "";
+            }
+
+            // ===== IMAGE GALLERY SYSTEM =====
+            
+            let currentImageData = null;
+            let saveTimeout;
+
+            // Auto-Save Functionality
+            function showSaveStatus(message, type) {
+                const status = document.getElementById("saveStatus");
+                status.textContent = message;
+                status.className = "save-status show " + type;
+                
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    status.classList.remove("show");
+                }, 2000);
+            }
+
+            function saveImagesToStorage() {
+                try {
+                    const gallery = document.getElementById("imageGallery");
+                    const images = [];
+                    
+                    gallery.querySelectorAll(".image-item img").forEach(img => {
+                        images.push(img.src);
+                    });
+
+                    localStorage.setItem("galleryImages", JSON.stringify(images));
+                    showSaveStatus("💾 Auto-saved", "saved");
+                } catch (error) {
+                    console.error("Save error:", error);
+                    showSaveStatus("⚠️ Save failed", "error");
+                }
+            }
+
+            function loadImagesFromStorage() {
+                try {
+                    const saved = localStorage.getItem("galleryImages");
+                    if (saved) {
+                        const images = JSON.parse(saved);
+                        const gallery = document.getElementById("imageGallery");
+                        
+                        if (images.length > 0) {
+                            gallery.innerHTML = "";
+                            images.forEach(imageData => {
+                                const imageItem = document.createElement("div");
+                                imageItem.className = "image-item";
+                                imageItem.innerHTML = `
+                                    <img src="${imageData}" alt="Gallery Image">
+                                    <button class="image-delete" onclick="deleteImage(this)">✕</button>
+                                `;
+                                gallery.appendChild(imageItem);
+                            });
+                            showSaveStatus("✓ Loaded from storage", "saved");
+                        }
+                    }
+                } catch (error) {
+                    console.error("Load error:", error);
+                }
+            }
+
+            // Image Modal Functions
+            function openImageModal() {
+                document.getElementById("imageModal").style.display = "block";
+                setupDragAndDrop();
+            }
+
+            function closeImageModal() {
+                document.getElementById("imageModal").style.display = "none";
+                document.getElementById("imageInput").value = "";
+                document.getElementById("imagePreview").style.display = "none";
+                currentImageData = null;
+            }
+
+            // Drag and Drop Support
+            function setupDragAndDrop() {
+                const uploadArea = document.getElementById("uploadArea");
+                
+                uploadArea.addEventListener("dragover", (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add("dragover");
+                });
+
+                uploadArea.addEventListener("dragleave", () => {
+                    uploadArea.classList.remove("dragover");
+                });
+
+                uploadArea.addEventListener("drop", (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove("dragover");
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        document.getElementById("imageInput").files = files;
+                        handleImageUpload({ target: { files: files } });
+                    }
+                });
+            }
+
+            // Handle Image Upload
+            function handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                // Check file size (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("File size must be less than 5MB");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImageData = e.target.result;
+                    document.getElementById("previewImage").src = currentImageData;
+                    document.getElementById("imagePreview").style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // Add Image to Gallery
+            function addImageToGallery() {
+                if (!currentImageData) {
+                    alert("Please select an image first!");
+                    return;
+                }
+
+                const gallery = document.getElementById("imageGallery");
+                
+                // Remove empty message if exists
+                const emptyMsg = gallery.querySelector(".empty-gallery");
+                if (emptyMsg) emptyMsg.remove();
+
+                const imageItem = document.createElement("div");
+                imageItem.className = "image-item";
+                imageItem.innerHTML = `
+                    <img src="${currentImageData}" alt="Gallery Image">
+                    <button class="image-delete" onclick="deleteImage(this)">✕</button>
+                `;
+
+                gallery.appendChild(imageItem);
+                saveImagesToStorage();
+                closeImageModal();
+            }
+
+            // Delete Image from Gallery
+            function deleteImage(button) {
+                button.parentElement.remove();
+                
+                const gallery = document.getElementById("imageGallery");
+                if (gallery.children.length === 0) {
+                    gallery.innerHTML = '<div class="empty-gallery">No images yet. Click "Add Image" to upload!</div>';
+                }
+                saveImagesToStorage();
+            }
+
+            // Close modal when clicking outside
+            window.onclick = function(event) {
+                const emailModal = document.getElementById("emailModal");
+                const imageModal = document.getElementById("imageModal");
+                
+                if (event.target === emailModal) {
+                    closeEmailModal();
+                }
+                if (event.target === imageModal) {
+                    closeImageModal();
+                }
+            }
+
+            // Email Modal Functions
+            function openEmailModal() {
+                document.getElementById("emailModal").style.display = "block";
+            }
+
+            function closeEmailModal() {
+                document.getElementById("emailModal").style.display = "none";
+                document.getElementById("emailForm").reset();
+                document.getElementById("successMessage").style.display = "none";
+            }
+
+            // Handle Email Submission
+            function sendEmail(event) {
+                event.preventDefault();
+
+                const name = document.getElementById("senderName").value;
+                const email = document.getElementById("senderEmail").value;
+                const subject = document.getElementById("subject").value;
+                const message = document.getElementById("message").value;
+
+                // Display success message
+                document.getElementById("successMessage").style.display = "block";
+
+                // Log email data (for demonstration)
+                console.log("Email sent:", { name, email, subject, message });
+
+                // Reset form after 2 seconds
+                setTimeout(() => {
+                    document.getElementById("emailForm").reset();
+                    closeEmailModal();
+                }, 2000);
+
+                // Option: Send to server
+                // fetch('/send-email', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify({ name, email, subject, message })
+                // }).then(response => response.json())
+                //   .then(data => console.log(data));
+            }
+        </script>
+    </body>
+</html>
